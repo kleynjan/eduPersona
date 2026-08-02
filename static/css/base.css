@@ -409,11 +409,9 @@ a.btn-primary:hover {
   }
 }
 
-.rdm-empty {
-  text-align: left !important;
-  margin: 1rem 0 !important;
-  padding: 0 !important;
-}
+/* `.rdm-empty` (a standalone div beside the table) is gone as of ng_rdm 0.2.0 — the
+   empty message is now a `.rdm-text-muted` label in a full-width <td> inside the table,
+   which already inherits the cell's left-align and padding. Nothing to override. */
 
 
 /* Status chips (inline HTML/CSS badges) */
@@ -892,12 +890,12 @@ textarea.q-field__native {
     max-width: none;
   }
 
-  /* ng_rdm table: keep all columns, scroll sideways instead of crushing */
+  /* ng_rdm table: keep all columns, scroll sideways instead of crushing.
+     .rdm-table-card is already overflow-x:auto in ng_rdm.css; only the floor is ours.
+     It has to go through the variable — ng_rdm declares the property as
+     `.rdm-table-card .rdm-table`, which outranks a bare `.rdm-table` rule here. */
   .rdm-table-card {
-    overflow-x: auto;
-  }
-  .rdm-table {
-    min-width: 720px;
+    --rdm-table-min-width: 720px;
   }
   /* Invitation detail: stack the two columns */
   .rdm-detail-column {

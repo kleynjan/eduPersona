@@ -6,5 +6,5 @@ segno
 scim2-client[httpx]
 scim2-models
 aiosmtplib
-nicegui-rdm
+nicegui-rdm==0.2.2
 tortoise-orm

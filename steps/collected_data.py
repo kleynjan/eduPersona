@@ -39,7 +39,7 @@ class CollectedDataModal:
             with self.dlg.actions():
                 Button(_(close_label), on_click=self.dlg.close).classes('step-primary-button')
 
-    @ui.refreshable
+    @ui.refreshable_method
     def _body(self) -> None:
         if not self._segments:
             ui.label(_('No data collected.')).classes('rdm-detail-text-sm')

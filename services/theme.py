@@ -47,24 +47,29 @@ _FAVICON_HEAD = (
 )
 
 
+_COLOR_KEYS = ('primary', 'secondary', 'accent', 'positive')
+
+
+def _tenant_colors(theme: dict) -> dict[str, str]:
+    """Only the brand colours this tenant actually sets. Unset keys fall through to
+    ng_rdm's RDM_COLORS rather than to a hardcoded default, which is what keeps the
+    Quasar palette and the --rdm-* tokens from drifting apart."""
+    return {key: theme[f'{key}_color'] for key in _COLOR_KEYS if theme.get(f'{key}_color')}
+
+
 def _apply_theme(page_name: str, tenant: str) -> dict:
     """Apply CSS, colors, and page title. Returns theme config."""
-    ui.add_css('static/css/base.css')
-    ui.add_head_html(_FAVICON_HEAD)
-
     # Get tenant-specific theme configuration
     tenant_config = get_tenant_config(tenant)
     theme = tenant_config.get('theme', {})
     # logger.debug(f'theme found: {theme}')
 
-    # Set Quasar colors (using theme values or defaults)
-    # This is the single source of truth for colors
-    ui.colors(
-        primary=theme.get('primary_color', 'rgb(59, 130, 246)'),
-        secondary=theme.get('secondary_color', '#26a69a'),
-        accent=theme.get('accent_color', '#9c27b0'),
-        positive=theme.get('positive_color', '#21ba45')
-    )
+    # rdm_init is the single source of truth for colours *and* stylesheet order: it makes
+    # the one ui.colors() call in the stack (that call writes all nine Quasar brand vars,
+    # so a second one silently resets every key it doesn't name — including ng_rdm's
+    # negative/warning/info) and injects base.css after ng_rdm.css, so app rules win.
+    rdm_init(extra_css='static/css/base.css', colors=_tenant_colors(theme))
+    ui.add_head_html(_FAVICON_HEAD)
 
     label = pages.get(page_name, {}).get('label', page_name.title())
     ui.page_title(f"eduPersona - {label}")
@@ -119,11 +124,6 @@ def frame(page_name: str, tenant: str):
                 # Your page content here
     """
 
-    # rdm_init() first so ng_rdm.css is injected before base.css — app CSS then wins
-    # ties (both are inlined into the head in call order). It also lets _apply_theme's
-    # tenant `ui.colors(...)` run last, so a tenant's primary colour isn't clobbered by
-    # rdm_init's own `ui.colors(primary=...)`.
-    rdm_init()
     _apply_theme(page_name, tenant)
     set_language('nl_nl')
 

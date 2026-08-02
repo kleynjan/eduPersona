@@ -136,10 +136,12 @@ async def test_complete_admin_onboarding_provisions_and_notifies(test_tenant, mo
     }
 
     cfg = get_persona_config(test_tenant, "admin")
+    assert cfg.completion
     await ao.complete_admin_onboarding(test_tenant, inv, cfg.completion)
 
     upsert.assert_called_once_with(test_tenant, "edu-sub-xyz", "Jane Doe", ["invitations", "simulator"])
     send.assert_awaited_once()
+    assert send.await_args
     body = send.await_args.args[0]
     assert body["to_email"] == "admin@your-domain.com"
     assert "edu-sub-xyz" in body["text_body"]
@@ -158,6 +160,7 @@ async def test_complete_admin_onboarding_skips_without_sub(test_tenant, monkeypa
     inv.step_outputs = {"collect_intake": {"organisatie": "ACME"}}  # no eduid_login.sub
 
     cfg = get_persona_config(test_tenant, "admin")
+    assert cfg.completion
     await ao.complete_admin_onboarding(test_tenant, inv, cfg.completion)
     upsert.assert_not_called()
 
@@ -188,4 +191,5 @@ async def test_lifecycle_provisions_admin_instead_of_callback(test_tenant, monke
     enqueue.assert_not_called()  # admin persona has no callback_url → no webhook
     upsert.assert_called_once_with(test_tenant, "edu-sub-xyz", "Jane Doe", ["invitations", "simulator"])
     send.assert_awaited_once()
+    assert send.await_args
     assert "ACME University" in send.await_args.args[0]["text_body"]
